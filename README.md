@@ -1,526 +1,304 @@
-\# Сеть автомобильных салонов — Car Dealers API
+# Car Dealers API
 
+**REST API для управления сетью автомобильных салонов**
 
+Учебный проект на Python и Django REST Framework с использованием PostgreSQL и RabbitMQ. Предоставляет API для работы с автомобилями и дилерами, а также обеспечивает публикацию событий при изменении данных об автомобилях.
 
-REST API для управления сетью автомобильных салонов. Проект разработан на Python с использованием Django REST Framework и PostgreSQL. Для передачи событий о действиях с автомобилями используется RabbitMQ.
+---
 
+## Технологический стек
 
+| Технология | Назначение |
+|---|---|
+| Python 3.14 | Основной язык |
+| Django 6.1.2 | Web-фреймворк |
+| Django REST Framework 3.18.3 | Разработка REST API |
+| PostgreSQL | Реляционная база данных |
+| RabbitMQ | Брокер сообщений |
+| Docker | Запуск RabbitMQ |
+| Pika 1.5.0 | Взаимодействие с RabbitMQ |
+| drf-spectacular 0.30.0 | Swagger / OpenAPI |
 
-\## Технологии
+## Возможности
 
+- Получение списков автомобилей и дилеров.
+- Получение отдельных записей по идентификатору.
+- Создание, изменение и удаление автомобилей и дилеров.
+- Валидация входных данных и обработка ошибок API.
+- Работа с базой данных через Django ORM.
+- Реализация Repository Pattern.
+- Публикация событий `CREATE`, `UPDATE` и `DELETE` в RabbitMQ.
+- Использование Decorator Pattern для добавления публикации событий без изменения исходного `CarRepository`.
 
+## Архитектура
 
-\- Python 3.14
+Взаимодействие компонентов при работе с автомобилями:
 
-\- Django 6.1.2
+```text
+HTTP Request
+     |
+     v
+   View
+     |
+     v
+Repository Factory
+     |
+     v
+EventPublishingCarRepository
+     |
+     +----------------------+
+     |                      |
+     v                      v
+CarRepository        RabbitMQEventPublisher
+     |                      |
+     v                      v
+PostgreSQL              RabbitMQ
+```
 
-\- Django REST Framework 3.18.3
+Декоратор оборачивает основной репозиторий и добавляет публикацию событий после успешного выполнения операций с автомобилями. Контроллеры не зависят от RabbitMQ и работают через интерфейс репозитория.
 
-\- PostgreSQL
+## Установка и запуск
 
-\- RabbitMQ
-
-\- Docker
-
-\- Pika
-
-\- drf-spectacular (Swagger / OpenAPI)
-
-
-
-\## Функциональность
-
-
-
-\- Получение списка автомобилей и дилеров.
-
-\- Получение отдельного автомобиля или дилера по ID.
-
-\- Добавление, изменение и удаление автомобилей.
-
-\- Добавление, изменение и удаление дилеров.
-
-\- Проверка входных данных и обработка ошибок API.
-
-\- Работа с PostgreSQL через Django ORM и Repository Pattern.
-
-\- Публикация событий CREATE, UPDATE и DELETE в RabbitMQ при изменении автомобилей.
-
-\- Использование паттерна Decorator для добавления публикации событий без изменения исходного CarRepository.
-
-
-
-\## Требования
-
-
-
-Для запуска проекта необходимы:
-
-
-
-\- Python 3.11 или новее.
-
-\- PostgreSQL.
-
-\- Docker Desktop с работающим Docker Engine.
-
-\- Git (для клонирования репозитория).
-
-
-
-\## Установка и запуск
-
-
-
-\### 1. Клонирование репозитория
-
-
+### 1. Клонирование репозитория
 
 ```powershell
-
 git clone https://github.com/ka1111y/car-dealers.git
-
 cd car-dealers
-
 ```
 
-
-
-\### 2. Создание виртуального окружения
-
-
+### 2. Создание виртуального окружения
 
 ```powershell
-
 python -m venv .venv
-
 ```
-
-
 
 Активация:
 
-
-
 ```powershell
-
-.\\.venv\\Scripts\\Activate.ps1
-
+.\.venv\Scripts\Activate.ps1
 ```
 
-
-
-\### 3. Установка зависимостей
-
-
+### 3. Установка зависимостей
 
 ```powershell
-
 python -m pip install -r requirements.txt
-
 ```
 
+### 4. Настройка PostgreSQL
 
-
-\### 4. Настройка PostgreSQL
-
-
-
-Создайте пользователя и базу данных PostgreSQL. Например, через SQL-консоль PostgreSQL:
-
-
+Создайте пользователя и базу данных PostgreSQL:
 
 ```sql
-
-CREATE USER car\_dealers\_user WITH PASSWORD 'your\_password';
-
-CREATE DATABASE car\_dealers OWNER car\_dealers\_user;
-
+CREATE USER car_dealers_user WITH PASSWORD 'your_password';
+CREATE DATABASE car_dealers OWNER car_dealers_user;
 ```
 
+Вместо `your_password` укажите собственный пароль.
 
+### 5. Настройка переменных окружения
 
-Вместо `your\_password` задайте собственный пароль.
+Создайте в корне проекта файл `.env` на основе `.env.example`.
 
-
-
-\### 5. Настройка переменных окружения
-
-
-
-Создайте файл `.env` в корневой папке проекта на основе `.env.example`.
-
-
-
-Пример содержимого:
-
-
+Пример конфигурации:
 
 ```dotenv
+DJANGO_SECRET_KEY=your-secret-key
+DJANGO_DEBUG=True
 
-DJANGO\_SECRET\_KEY=your-secret-key
+DB_NAME=car_dealers
+DB_USER=car_dealers_user
+DB_PASSWORD=your_password
+DB_HOST=localhost
+DB_PORT=5432
 
-DJANGO\_DEBUG=True
-
-
-
-DB\_NAME=car\_dealers
-
-DB\_USER=car\_dealers\_user
-
-DB\_PASSWORD=your\_password
-
-DB\_HOST=localhost
-
-DB\_PORT=5432
-
-
-
-RABBITMQ\_HOST=localhost
-
-RABBITMQ\_PORT=5672
-
-RABBITMQ\_USERNAME=guest
-
-RABBITMQ\_PASSWORD=guest
-
+RABBITMQ_HOST=localhost
+RABBITMQ_PORT=5672
+RABBITMQ_USERNAME=guest
+RABBITMQ_PASSWORD=guest
 ```
 
-
-
-Для генерации Django SECRET\_KEY можно выполнить:
-
-
+Сгенерировать Django SECRET_KEY можно командой:
 
 ```powershell
-
-python -c "from django.core.management.utils import get\_random\_secret\_key; print(get\_random\_secret\_key())"
-
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
+**Важно:** `.env` содержит локальные настройки и секреты. Файл исключён из Git и не должен публиковаться.
 
-
-Сгенерированное значение необходимо указать вместо `your-secret-key`.
-
-
-
-\*\*Важно:\*\* файл `.env` содержит локальные настройки и секреты. Он исключён из Git и не должен публиковаться.
-
-
-
-\### 6. Применение миграций
-
-
+### 6. Применение миграций
 
 ```powershell
-
 python manage.py migrate
-
 ```
 
-
-
-\### 7. Импорт исходных данных
-
-
+### 7. Импорт исходных данных
 
 Импорт автомобилей:
 
-
-
 ```powershell
-
-python manage.py import\_cars
-
+python manage.py import_cars
 ```
-
-
 
 Импорт дилеров:
 
-
-
 ```powershell
-
-python manage.py import\_dealers
-
+python manage.py import_dealers
 ```
 
+Исходные данные находятся в директории `data/`.
 
+### 8. Запуск RabbitMQ
 
-Исходные JSON-файлы находятся в папке `data/`.
-
-
-
-\### 8. Запуск RabbitMQ
-
-
-
-Запустите RabbitMQ с веб-интерфейсом:
-
-
+Для запуска RabbitMQ с веб-интерфейсом используйте Docker:
 
 ```powershell
-
 docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-
 ```
 
+Если контейнер уже создан:
 
+```powershell
+docker start rabbitmq
+```
 
 Веб-интерфейс RabbitMQ Management:
 
-
-
 http://localhost:15672
 
+Локальные учётные данные по умолчанию:
 
+| Параметр | Значение |
+|---|---|
+| Login | `guest` |
+| Password | `guest` |
 
-Стандартные локальные учётные данные:
-
-
-
-\- Login: `guest`
-
-\- Password: `guest`
-
-
-
-Эти учётные данные предназначены для локального учебного запуска.
-
-
-
-Если контейнер уже создан ранее, вместо повторного `docker run` используйте:
-
-
+### 9. Создание администратора
 
 ```powershell
-
-docker start rabbitmq
-
-```
-
-
-
-\### 9. Создание администратора Django
-
-
-
-```powershell
-
 python manage.py createsuperuser
-
 ```
-
-
 
 Следуйте инструкциям в терминале.
 
-
-
-\### 10. Запуск Django
-
-
+### 10. Запуск приложения
 
 ```powershell
-
 python manage.py runserver
-
 ```
 
+## API
 
+После запуска приложения доступны следующие эндпоинты:
 
-\## API и документация
+| Метод | Эндпоинт | Описание |
+|---|---|---|
+| GET | `/api/cars/` | Получение списка автомобилей |
+| GET | `/api/cars/{id}/` | Получение автомобиля |
+| POST | `/api/cars/` | Создание автомобиля |
+| PUT | `/api/cars/{id}/` | Изменение автомобиля |
+| DELETE | `/api/cars/{id}/` | Удаление автомобиля |
+| GET | `/api/dealers/` | Получение списка дилеров |
+| GET | `/api/dealers/{id}/` | Получение дилера |
+| POST | `/api/dealers/` | Создание дилера |
+| PUT | `/api/dealers/{id}/` | Изменение дилера |
+| DELETE | `/api/dealers/{id}/` | Удаление дилера |
 
+### Документация API
 
-
-После запуска приложения доступны:
-
-
-
-| Раздел | URL |
-
+| Раздел | Адрес |
 |---|---|
-
-| Список автомобилей | http://127.0.0.1:8000/api/cars/ |
-
-| Отдельный автомобиль | http://127.0.0.1:8000/api/cars/{id}/ |
-
-| Список дилеров | http://127.0.0.1:8000/api/dealers/ |
-
-| Отдельный дилер | http://127.0.0.1:8000/api/dealers/{id}/ |
-
 | Swagger UI | http://127.0.0.1:8000/api/docs/ |
-
 | OpenAPI Schema | http://127.0.0.1:8000/api/schema/ |
-
 | Django Admin | http://127.0.0.1:8000/admin/ |
 
+В Swagger UI можно выполнять запросы `GET`, `POST`, `PUT` и `DELETE`.
 
+## RabbitMQ и события
 
-В Swagger UI можно выполнять GET, POST, PUT и DELETE запросы.
+При успешном создании, изменении или удалении автомобиля публикуется соответствующее событие.
 
+| Параметр | Значение |
+|---|---|
+| Exchange | `cars_events_exchange` |
+| Queue | `cars_events_queue` |
+| Routing Key | `cars.events` |
+| Тип Exchange | `direct` |
+| Формат сообщения | JSON |
 
+Поддерживаемые события:
 
-\## RabbitMQ и события
-
-
-
-При успешном добавлении, изменении или удалении автомобиля публикуется соответствующее событие:
-
-
-
-\- `CREATE` — создание автомобиля.
-
-\- `UPDATE` — изменение автомобиля.
-
-\- `DELETE` — удаление автомобиля.
-
-
-
-Используются:
-
-
-
-\- Exchange: `cars\_events\_exchange`
-
-\- Queue: `cars\_events\_queue`
-
-\- Routing Key: `cars.events`
-
-\- Формат сообщений: JSON
-
-
+- `CREATE` — создание автомобиля.
+- `UPDATE` — изменение автомобиля.
+- `DELETE` — удаление автомобиля.
 
 Пример сообщения:
 
-
-
 ```json
-
 {
-
-&#x20; "eventType": "CREATE",
-
-&#x20; "car": {
-
-&#x20;   "id": 68,
-
-&#x20;   "firm": "Toyota",
-
-&#x20;   "model": "Example",
-
-&#x20;   "year": 2024,
-
-&#x20;   "power": 150,
-
-&#x20;   "color": "Белый",
-
-&#x20;   "price": "2500000.00",
-
-&#x20;   "dealer": 34
-
-&#x20; }
-
+  "eventType": "CREATE",
+  "car": {
+    "id": 68,
+    "firm": "Toyota",
+    "model": "Example",
+    "year": 2024,
+    "power": 150,
+    "color": "Белый",
+    "price": "2500000.00",
+    "dealer": 34
+  }
 }
-
 ```
 
+Проверить публикацию сообщений можно через RabbitMQ Management в разделе **Queues and Streams → cars_events_queue**.
 
-
-Проверить публикацию сообщений можно через веб-интерфейс RabbitMQ Management, открыв раздел Queues and Streams и выбрав `cars\_events\_queue`.
-
-
-
-\## Проверка проекта
-
-
+## Тестирование
 
 Запуск автоматических тестов:
 
-
-
 ```powershell
-
 python manage.py test salon
-
 ```
-
-
 
 Проверка конфигурации Django:
 
-
-
 ```powershell
-
 python manage.py check
-
 ```
 
-
-
-\## Структура проекта
-
-
+## Структура проекта
 
 ```text
-
 car-dealers/
-
 │
-
-├── config/                  # Настройки Django и URL-маршруты
-
+├── config/                      # Конфигурация Django
+│   ├── settings.py              # Настройки приложения
+│   ├── urls.py                  # URL-маршруты
+│   ├── asgi.py
+│   └── wsgi.py
 │
-
-├── data/                    # Исходные JSON-данные
-
+├── data/                        # Исходные JSON-данные
 │   ├── cars.json
-
 │   └── dilers.json
-
 │
-
-├── salon/                   # Основное приложение
-
-│   ├── management/          # Команды импорта данных
-
-│   ├── migrations/          # Миграции БД
-
-│   ├── models.py             # Модели данных
-
-│   ├── serializers.py        # Сериализаторы и валидация
-
-│   ├── views.py              # API-контроллеры
-
-│   ├── repositories.py       # Репозитории
-
-│   ├── events.py              # Публикация событий RabbitMQ
-
-│   ├── event\_repository.py  # Декоратор репозитория
-
-│   ├── repository\_factory.py # Фабрика репозитория
-
-│   └── tests.py              # Автоматические тесты
-
+├── salon/                       # Основное приложение
+│   ├── management/
+│   │   └── commands/            # Команды импорта
+│   ├── migrations/              # Миграции БД
+│   ├── models.py                # Модели данных
+│   ├── serializers.py           # Сериализаторы и валидация
+│   ├── views.py                 # API-контроллеры
+│   ├── repositories.py          # Репозитории
+│   ├── events.py                # Публикация событий
+│   ├── event_repository.py      # Декоратор репозитория
+│   ├── repository_factory.py    # Фабрика репозитория
+│   └── tests.py                 # Автоматические тесты
 │
-
-├── .env.example              # Образец переменных окружения
-
+├── .env.example                 # Образец переменных окружения
 ├── .gitignore
-
 ├── manage.py
-
 └── requirements.txt
-
 ```
 
+## Репозиторий
 
-
-\## Репозиторий
-
-
-
-Исходный код проекта: https://github.com/ka1111y/car-dealers
-
+[GitHub — Car Dealers API](https://github.com/ka1111y/car-dealers)
