@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "salon",
+    "library",
 ]
 
 MIDDLEWARE = [
@@ -135,8 +136,11 @@ REST_FRAMEWORK = {
 
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Car Dealers API",
-    "DESCRIPTION": "REST API сети автомобильных салонов",
+    "TITLE": "Car Dealers API & Electronic Library",
+    "DESCRIPTION": (
+        "REST API автомобильных салонов и электронной библиотеки. "
+        "Предоставляет операции управления автомобилями, дилерами и книгами."
+    ),
     "VERSION": "1.0.0",
 }
 
