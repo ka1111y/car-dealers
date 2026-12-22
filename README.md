@@ -1,8 +1,8 @@
-# Car Dealers API
+# Car Dealers API & Electronic Library
 
-**REST API для управления сетью автомобильных салонов**
+**REST API для управления сетью автомобильных салонов и электронной библиотекой.**
 
-Учебный проект на Python и Django REST Framework с использованием PostgreSQL и RabbitMQ. Предоставляет API для работы с автомобилями и дилерами, а также обеспечивает публикацию событий при изменении данных об автомобилях.
+Учебный проект на Python и Django REST Framework с использованием PostgreSQL и RabbitMQ. Проект предоставляет API для работы с автомобилями, дилерами и книгами. Для автомобильного каталога реализована публикация событий при изменении данных.
 
 ---
 
@@ -21,6 +21,7 @@
 
 ## Возможности
 
+### Car Dealers API
 - Получение списков автомобилей и дилеров.
 - Получение отдельных записей по идентификатору.
 - Создание, изменение и удаление автомобилей и дилеров.
@@ -30,7 +31,20 @@
 - Публикация событий `CREATE`, `UPDATE` и `DELETE` в RabbitMQ.
 - Использование Decorator Pattern для добавления публикации событий без изменения исходного `CarRepository`.
 
-## Архитектура
+### Electronic Library API
+- Создание, получение, изменение и удаление книг.
+- Хранение названия, автора, года издания, жанра и ISBN.
+- Поиск по названию книги и автору.
+- Фильтрация по жанру и году издания.
+- Пагинация с параметрами `page` и `pageSize`.
+- Проверка ISBN-10 и ISBN-13, включая контрольную сумму.
+- Проверка корректности года издания и обязательных полей.
+- Обработка ошибок и возврат соответствующих HTTP-кодов.
+- Автоматическая документация API через Swagger / OpenAPI.
+
+---
+
+## Архитектура Car Dealers API
 
 Взаимодействие компонентов при работе с автомобилями:
 
@@ -131,7 +145,9 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 python manage.py migrate
 ```
 
-### 7. Импорт исходных данных
+Миграции создают необходимые таблицы для приложений Car Dealers и Electronic Library.
+
+### 7. Импорт исходных данных Car Dealers
 
 Импорт автомобилей:
 
@@ -172,6 +188,8 @@ http://localhost:15672
 | Login | `guest` |
 | Password | `guest` |
 
+RabbitMQ используется для публикации событий Car Dealers API. Для работы Electronic Library API запуск RabbitMQ не требуется.
+
 ### 9. Создание администратора
 
 ```powershell
@@ -186,9 +204,15 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+После запуска API доступны по адресу:
+
+http://127.0.0.1:8000/
+
+---
+
 ## API
 
-После запуска приложения доступны следующие эндпоинты:
+### Car Dealers API
 
 | Метод | Эндпоинт | Описание |
 |---|---|---|
@@ -203,7 +227,129 @@ python manage.py runserver
 | PUT | `/api/dealers/{id}/` | Изменение дилера |
 | DELETE | `/api/dealers/{id}/` | Удаление дилера |
 
-### Документация API
+### Electronic Library API
+
+Базовый адрес: `/api/books/`
+
+| Метод | Эндпоинт | Описание |
+|---|---|---|
+| GET | `/api/books/` | Получение списка книг |
+| GET | `/api/books/{id}/` | Получение книги по ID |
+| POST | `/api/books/` | Добавление новой книги |
+| PUT | `/api/books/{id}/` | Полное обновление книги |
+| PATCH | `/api/books/{id}/` | Частичное обновление книги |
+| DELETE | `/api/books/{id}/` | Удаление книги |
+
+### Поиск, фильтрация и пагинация
+
+Для получения списка книг поддерживаются следующие query-параметры:
+
+| Параметр | Тип | Описание |
+|---|---|---|
+| `search` | string | Поиск по названию и автору |
+| `genre` | string | Фильтрация по жанру |
+| `year` | integer | Фильтрация по году издания |
+| `page` | integer | Номер страницы |
+| `pageSize` | integer | Количество книг на странице (максимум 100) |
+
+Пример запроса:
+
+```http
+GET /api/books/?search=Булгаков&genre=Роман&page=1&pageSize=10
+```
+
+Фильтры и поиск можно комбинировать.
+
+### Пример создания книги
+
+Запрос:
+
+```http
+POST /api/books/
+Content-Type: application/json
+```
+
+Тело запроса:
+
+```json
+{
+    "title": "The Master and Margarita",
+    "author": "Mikhail Bulgakov",
+    "year": 1967,
+    "genre": "Novel",
+    "isbn": "9785171491758"
+}
+```
+
+Успешный ответ (`201 Created`):
+
+```json
+{
+    "id": 1,
+    "title": "The Master and Margarita",
+    "author": "Mikhail Bulgakov",
+    "year": 1967,
+    "genre": "Novel",
+    "isbn": "9785171491758"
+}
+```
+
+### Пример получения списка книг
+
+Запрос:
+
+```http
+GET /api/books/?page=1&pageSize=10
+```
+
+Пример ответа:
+
+```json
+{
+    "count": 1,
+    "next": null,
+    "previous": null,
+    "results": [
+        {
+            "id": 1,
+            "title": "The Master and Margarita",
+            "author": "Mikhail Bulgakov",
+            "year": 1967,
+            "genre": "Novel",
+            "isbn": "9785171491758"
+        }
+    ]
+}
+```
+
+### Валидация данных
+
+При создании и изменении книг выполняются следующие проверки:
+
+- Обязательные поля должны быть заполнены.
+- Год издания должен быть положительным и не превышать текущий год.
+- ISBN должен соответствовать формату ISBN-10 или ISBN-13.
+- Для ISBN проверяется контрольная сумма.
+- Дефисы и пробелы в ISBN удаляются перед сохранением.
+- ISBN должен быть уникальным.
+
+При передаче некорректных данных API возвращает `400 Bad Request`.
+
+### HTTP-коды ответов
+
+| Код | Описание |
+|---|---|
+| 200 | Запрос выполнен успешно |
+| 201 | Запись успешно создана |
+| 204 | Запись успешно удалена |
+| 400 | Ошибка валидации входных данных |
+| 404 | Запрашиваемая запись не найдена |
+
+---
+
+## Документация API
+
+После запуска приложения доступны:
 
 | Раздел | Адрес |
 |---|---|
@@ -211,7 +357,9 @@ python manage.py runserver
 | OpenAPI Schema | http://127.0.0.1:8000/api/schema/ |
 | Django Admin | http://127.0.0.1:8000/admin/ |
 
-В Swagger UI можно выполнять запросы `GET`, `POST`, `PUT` и `DELETE`.
+Swagger UI позволяет просматривать методы API, изучать параметры запросов и выполнять запросы непосредственно из браузера.
+
+---
 
 ## RabbitMQ и события
 
@@ -235,25 +383,27 @@ python manage.py runserver
 
 ```json
 {
-  "eventType": "CREATE",
-  "car": {
-    "id": 68,
-    "firm": "Toyota",
-    "model": "Example",
-    "year": 2024,
-    "power": 150,
-    "color": "Белый",
-    "price": "2500000.00",
-    "dealer": 34
-  }
+    "eventType": "CREATE",
+    "car": {
+        "id": 68,
+        "firm": "Toyota",
+        "model": "Example",
+        "year": 2024,
+        "power": 150,
+        "color": "Белый",
+        "price": "2500000.00",
+        "dealer": 34
+    }
 }
 ```
 
 Проверить публикацию сообщений можно через RabbitMQ Management в разделе **Queues and Streams → cars_events_queue**.
 
+---
+
 ## Тестирование
 
-Запуск автоматических тестов:
+Запуск автоматических тестов Car Dealers:
 
 ```powershell
 python manage.py test salon
@@ -264,6 +414,8 @@ python manage.py test salon
 ```powershell
 python manage.py check
 ```
+
+---
 
 ## Структура проекта
 
@@ -280,7 +432,7 @@ car-dealers/
 │   ├── cars.json
 │   └── dilers.json
 │
-├── salon/                       # Основное приложение
+├── salon/                       # Приложение Car Dealers
 │   ├── management/
 │   │   └── commands/            # Команды импорта
 │   ├── migrations/              # Миграции БД
@@ -293,10 +445,18 @@ car-dealers/
 │   ├── repository_factory.py    # Фабрика репозитория
 │   └── tests.py                 # Автоматические тесты
 │
+├── library/                     # Приложение Electronic Library
+│   ├── migrations/              # Миграции БД
+│   ├── models.py                # Модель Book
+│   ├── serializers.py           # Сериализатор и валидация
+│   ├── views.py                 # API-контроллеры
+│   └── urls.py                  # Маршруты API
+│
 ├── .env.example                 # Образец переменных окружения
 ├── .gitignore
+├── requirements.txt
 ├── manage.py
-└── requirements.txt
+└── README.md
 ```
 
 ## Репозиторий
