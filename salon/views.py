@@ -1,9 +1,9 @@
 
-from django.urls import reverse
+from django.urls import reverse # позволяет получить URL по имени маршрута
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
+from rest_framework.views import APIView # базовый класс для создания API-представлений
+from rest_framework.response import Response # формирует HTTP-ответ, в том числе с JSON-данными
+from rest_framework import status # содержит именованные HTTP-коды: HTTP_200_OK, HTTP_404_NOT_FOUND и другие
 
 from drf_spectacular.utils import extend_schema, OpenApiResponse
 
@@ -42,8 +42,8 @@ class CarListView(APIView):
         repository = get_car_repository()
         cars = repository.get_all()
 
-        serializer = CarSerializer(cars, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        serializer = CarSerializer(cars, many=True) # Сериализатор преобразует объекты в формат, пригодный для отправки через API
+        return Response(serializer.data, status=status.HTTP_200_OK) # Клиент получает данные в JSON и статус 200 OK
 
     @extend_schema(
         operation_id="create_car",

@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Dealers — Автомобили</title>
+    <link rel="stylesheet" href="{% static 'salon/style.css' %}">
+    <script src="{% static 'salon/app.js' %}" defer></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div>
+                <div class="logo">CAR DEALERS</div>
+                <p class="subtitle">Управление каталогом автомобилей</p>
+            </div>
+            <span class="api-status" id="apiStatus">Проверка API...</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="intro">
+            <p class="eyebrow">АВТОМОБИЛЬНЫЙ КАТАЛОГ</p>
+            <h1>Автомобили</h1>
+            <p>Просмотр, поиск и управление записями в базе данных.</p>
+        </section>
+
+        <section class="search-panel">
+            <h2>Поиск автомобиля</h2>
+            <form id="searchForm" class="search-form">
+                <input
+                    type="number"
+                    id="searchId"
+                    min="1"
+                    placeholder="Введите ID автомобиля"
+                    required
+                >
+                <button type="submit">Найти</button>
+                <button type="button" class="button-secondary" id="showAllButton">
+                    Показать все
+                </button>
+            </form>
+            <div id="searchMessage" class="message" aria-live="polite"></div>
+            <div id="searchResult"></div>
+        </section>
+
+        <section class="catalog-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">БАЗА ДАННЫХ</p>
+                    <h2>Каталог автомобилей</h2>
+                </div>
+                <button type="button" id="refreshButton" class="button-secondary">
+                    Обновить список
+                </button>
+            </div>
+
+            <div id="catalogMessage" class="message" aria-live="polite"></div>
+            <div id="carsList" class="cars-grid"></div>
+        </section>
+    </main>
+
+    <footer>
+        Car Dealers API · Web UI
+    </footer>
+</body>
+</html>

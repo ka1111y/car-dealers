@@ -1,0 +1,290 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f5f7;
+    color: #20232a;
+    font-family: Arial, sans-serif;
+}
+
+.header {
+    background: #17191f;
+    color: white;
+    padding: 22px 6%;
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    color: #aeb3bd;
+    margin: 7px 0 0;
+    font-size: 13px;
+}
+
+.api-status {
+    color: #b7e7c2;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 45px 24px;
+}
+
+.intro {
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    color: #777f91;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+h1 {
+    font-size: 38px;
+    margin: 12px 0;
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 18px;
+}
+
+.intro > p:last-child {
+    color: #737987;
+}
+
+.search-panel,
+.car-card {
+    background: white;
+    border: 1px solid #e6e8ed;
+    border-radius: 12px;
+    padding: 23px;
+}
+
+.search-panel {
+    margin-bottom: 42px;
+}
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+input {
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid #d8dce4;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 200px;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 17px;
+    background: #252a35;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    transition: opacity 0.15s;
+}
+
+button:hover {
+    opacity: 0.82;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.button-secondary {
+    background: #e9ebef;
+    color: #252a35;
+}
+
+.button-danger {
+    background: #a63838;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    margin-bottom: 0;
+}
+
+.cars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 18px;
+}
+
+.car-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.car-title {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.car-id {
+    color: #858b97;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.car-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.detail-label {
+    color: #858b97;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.detail-value {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.car-price {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 3px;
+}
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.card-actions button {
+    flex: 1;
+}
+
+.edit-form {
+    display: grid;
+    gap: 11px;
+}
+
+.edit-form label {
+    display: grid;
+    gap: 5px;
+    color: #6d7380;
+    font-size: 12px;
+}
+
+.edit-form input {
+    width: 100%;
+}
+
+.message {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #596171;
+}
+
+.message.error {
+    color: #b3261e;
+}
+
+.message.success {
+    color: #247a43;
+}
+
+.empty-state {
+    padding: 28px;
+    background: white;
+    border: 1px dashed #d8dce4;
+    border-radius: 10px;
+    color: #737987;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #858b97;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 28px 15px;
+    }
+
+    .header {
+        padding: 18px 15px;
+    }
+
+    .header-inner,
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form input,
+    .search-form button {
+        width: 100%;
+    }
+
+    .cars-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .car-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #f0f0f0;
+}
+}

@@ -5,8 +5,12 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
+from salon.ui_views import car_ui
+
 
 urlpatterns = [
+    path("", car_ui, name="car-ui"),
+
     path("admin/", admin.site.urls),
 
     path("api/", include("salon.urls")),
